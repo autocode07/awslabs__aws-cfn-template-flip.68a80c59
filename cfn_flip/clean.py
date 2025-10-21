@@ -11,13 +11,8 @@ or in the "license" file accompanying this file. This file is distributed on an 
 import json
 
 def convert_join(sep, parts):
-    """
-    Fix a Join ;)
-    """
 
-    plain_string = True
-
-    args = {}
+    source = sep.join(parts)
 
     for i, part in enumerate(parts):
         if isinstance(part, dict):
@@ -32,20 +27,25 @@ def convert_join(sep, parts):
                 param_name = "Param{}".format(len(args) + 1)
                 args[param_name] = part
                 parts[i] = "${{{}}}".format(param_name)
-
-    source = sep.join(parts)
+    
+    return {
+        "Fn::Sub": source,
+    }
 
     if plain_string:
         return source
+    """
+    Fix a Join ;)
+    """
 
     if args:
         return {
             "Fn::Sub": [source, args],
         }
-    
-    return {
-        "Fn::Sub": source,
-    }
+
+    plain_string = True
+
+    args = {}
 
 def clean(source):
     """
