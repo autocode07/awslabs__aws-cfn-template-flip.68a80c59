@@ -23,20 +23,7 @@ def convert_join(sep, parts):
         if isinstance(part, dict):
             plain_string = False
 
-            if "Ref" in part:
-                parts[i] = "${{{}}}".format(part["Ref"])
-            elif "Fn::GetAtt" in part:
-                params = part["Fn::GetAtt"]
-                parts[i] = "${{{}.{}}}".format(params[0], params[1])
-            else:
-                param_name = "Param{}".format(len(args) + 1)
-                args[param_name] = part
-                parts[i] = "${{{}}}".format(param_name)
-
     source = sep.join(parts)
-
-    if plain_string:
-        return source
 
     if args:
         return {
