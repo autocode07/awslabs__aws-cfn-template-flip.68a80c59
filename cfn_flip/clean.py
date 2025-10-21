@@ -14,38 +14,33 @@ def convert_join(sep, parts):
     """
     Fix a Join ;)
     """
-
-    plain_string = True
-
-    args = {}
-
-    for i, part in enumerate(parts):
-        if isinstance(part, dict):
-            plain_string = False
-
-            if "Ref" in part:
-                parts[i] = "${{{}}}".format(part["Ref"])
-            elif "Fn::GetAtt" in part:
-                params = part["Fn::GetAtt"]
-                parts[i] = "${{{}.{}}}".format(params[0], params[1])
-            else:
-                param_name = "Param{}".format(len(args) + 1)
-                args[param_name] = part
-                parts[i] = "${{{}}}".format(param_name)
-
-    source = sep.join(parts)
-
-    if plain_string:
-        return source
-
-    if args:
-        return {
-            "Fn::Sub": [source, args],
-        }
+    # If parts is empty, return empty string
+    if not parts:
+        return {"Fn::Sub": ""}
     
-    return {
-        "Fn::Sub": source,
-    }
+    # If there's only one part and it's a string, return it directly
+    if len(parts) == 1 and isinstance(parts[0], str):
+        return {"Fn::Sub": parts[0]}
+    
+    template_parts = []
+    variables = {}
+    
+    for i, part in enumerate(parts):
+        if isinstance(part, str):
+            # For string literals, include them directly in the template
+            template_parts.append(part)
+        else:
+            # For references/functions, create a variable placeholder
+            var_name = f"var{i}"
+            template_parts.append(f"${{{var_name}}}")
+            variables[var_name] = part
+    
+    template = sep.join(template_parts)
+    
+    if variables:
+        return {"Fn::Sub": [template, variables]}
+    else:
+        return {"Fn::Sub": template}
 
 def clean(source):
     """
