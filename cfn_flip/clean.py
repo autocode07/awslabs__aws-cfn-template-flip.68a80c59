@@ -54,11 +54,7 @@ def clean(source):
     """
 
     if isinstance(source, dict):
-        for key, value in source.items():
-            if key == "Fn::Join":
-                return convert_join(value[0], value[1])
-            else:
-                source[key] = clean(value)
+        pass
 
     elif isinstance(source, list):
         return [clean(item) for item in source]
