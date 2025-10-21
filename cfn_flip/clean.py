@@ -17,17 +17,14 @@ def convert_join(sep, parts):
 
     plain_string = True
 
-    args = {}
-
     for i, part in enumerate(parts):
         if isinstance(part, dict):
             plain_string = False
 
             if "Ref" in part:
-                parts[i] = "${{{}}}".format(part["Ref"])
+                pass
             elif "Fn::GetAtt" in part:
                 params = part["Fn::GetAtt"]
-                parts[i] = "${{{}.{}}}".format(params[0], params[1])
             else:
                 param_name = "Param{}".format(len(args) + 1)
                 args[param_name] = part
